@@ -8,6 +8,8 @@
                    alphabetique des fichiers (DT_CHAIN_AFTER doit quand
                    meme etre deploye APRES celui-ci, malgre A < Z).
 */
+
+-----------
 DECLARE
     vEnv varchar := 'QUA';
     vSchema varchar := 'SILV';

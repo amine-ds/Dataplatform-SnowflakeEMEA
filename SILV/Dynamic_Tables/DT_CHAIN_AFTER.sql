@@ -7,6 +7,8 @@
                    que ZBASE : seule la detection par nom d'objet peut fixer
                    le bon ordre ici (la zone ne depart pas les deux).
 */
+
+-------
 DECLARE
     vEnv varchar := 'QUA';
     vSchema varchar := 'SILV';

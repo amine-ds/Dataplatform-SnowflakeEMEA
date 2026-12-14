@@ -4,7 +4,7 @@
     Date         : 2026-12-067
     Description  : Troisieme et dernier maillon de la chaine (TEST-005),
                    lit SILV.DT_CHAIN_AFTER.
-*/
+*/------
 DECLARE
     vEnv varchar := 'QUA';
     vSchema varchar := 'Gold';
