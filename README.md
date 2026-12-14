@@ -110,8 +110,13 @@ déploiement passé (une version antérieure de cette pipeline réécrivait ces
 deux champs sur la branche de la PR après chaque déploiement réussi, ce qui
 faisait paraître modifiés, dans les PR suivantes, des fichiers qu'un
 ticket ne touchait pourtant pas réellement).
-- Un en-tête de commentaire (bloc `/* ... Auteur / Date / Description ... */`).
 - Pas de mot de passe ni de clé privée en clair dans le script.
+
+Recommandé mais **optionnel** (ne bloque jamais) : un en-tête de
+commentaire en début de fichier (bloc `/* ... Auteur / Date / Description
+... */`). Absent, il est signalé en `::warning::` dans l'onglet *Files
+changed* et dans le résumé de la PR (règle `require-header-comment`), mais
+le job lint passe quand même et le déploiement n'est pas bloqué.
 
 ## 4. Dépendances entre scripts d'une même PR
 
