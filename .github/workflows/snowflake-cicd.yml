@@ -31,13 +31,21 @@ name: Snowflake CI/CD
 # possible entre branches à cause d'un déploiement passé.
 #
 # Rappel du modèle : une branche de ticket est créée depuis PRD, mergée
-# dans DEV (aucune pipeline), puis une PR vers QUAL (lint + déploiement
-# auto sur QUA), puis une PR vers PRD (lint + déploiement sur PRD, avec
-# validation manuelle).
+# dans DEV (aucune pipeline), puis une PR vers QUA (lint + déploiement
+# auto sur l'environnement Snowflake QUA), puis une PR vers PRD (lint +
+# déploiement sur PRD, avec validation manuelle).
+#
+# ATTENTION : la branche Git `QUA` (ci-dessous) et l'environnement
+# Snowflake `QUA` (vEnv) portent le même nom par coïncidence de
+# nommage (la branche s'appelait QUAL à l'origine, justement pour éviter
+# cette confusion) — ce sont deux choses différentes : un push sur la
+# branche Git QUA ne déploie rien à lui seul, c'est le job `deploy` qui
+# déploie sur l'environnement Snowflake QUA lors d'une PR vers cette
+# branche.
 
 on:
   pull_request:
-    branches: [QUAL, PRD]
+    branches: [QUA, PRD]
     types: [opened, synchronize, reopened]
     paths:
       # Zones à la racine (BROZ/, SILV/, Gold/...), pas sous sql/ — voir

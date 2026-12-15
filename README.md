@@ -1,7 +1,7 @@
 # snowflake-git — scripts SQL Snowflake
 
 Ce dépôt contient le code SQL à déployer sur Snowflake, les 3 branches
-longues `DEV`/`QUAL`/`PRD`, **et** le workflow GitHub Actions complet
+longues `DEV`/`QUA`/`PRD`, **et** le workflow GitHub Actions complet
 (`.github/workflows/snowflake-cicd.yml`) avec ses Environments `qua`/`prd`
 et leurs secrets Snowflake (voir section 5). Seuls les scripts Python
 partagés (lint, déploiement, tri des dépendances) vivent dans un dépôt
@@ -18,9 +18,10 @@ PRD ──(create branch TICKET-123)──> TICKET-123
                                         ▼  merge, aucune pipeline
                                        DEV
                                         │
-                                        ▼  PR vers QUAL : lint + déploiement
-                                        │  automatique sur QUA
-                                       QUAL
+                                        ▼  PR vers QUA (branche Git) :
+                                        │  lint + déploiement automatique
+                                        │  sur l'environnement Snowflake QUA
+                                       QUA
                                         │
                                         ▼  PR vers PRD : lint + déploiement
                                             sur PRD, validation manuelle requise
@@ -31,10 +32,18 @@ PRD ──(create branch TICKET-123)──> TICKET-123
   d'après le numéro de ticket.
 - Merge dans `DEV` : **aucune pipeline ne se déclenche** (vous avez déjà
   testé manuellement sur votre environnement DEV avant ce merge).
-- PR vers `QUAL` : lint + déploiement automatique sur `QUA`, sans
-  validation manuelle.
+- PR vers la branche Git `QUA` : lint + déploiement automatique sur
+  l'environnement Snowflake `QUA`, sans validation manuelle.
 - PR vers `PRD` : lint + déploiement sur `PRD`, avec validation manuelle
   obligatoire d'un admin Snowflake.
+
+> La branche Git s'appelait à l'origine `QUAL`, précisément pour éviter
+> qu'elle porte le même nom que l'environnement Snowflake `QUA` (vEnv) et
+> le GitHub Environment `qua`. Elle a depuis été renommée `QUA` : les
+> trois existent toujours (branche Git `QUA`, code d'environnement
+> Snowflake `QUA`, GitHub Environment `qua`), mais deux de ces trois
+> espaces de nommage partagent maintenant le même nom — à garder en tête
+> en cas de confusion dans les logs ou la documentation.
 
 Comme auparavant, le déploiement a lieu **avant** le merge (sur la PR
 elle-même) : attendez que la PR passe au vert avant de la merger.
