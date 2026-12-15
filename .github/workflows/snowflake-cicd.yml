@@ -1,7 +1,7 @@
 name: Snowflake CI/CD
 
 # Les scripts (lint_sql.py, deploy_snowflake.py, ordering.py...) vivent dans
-# le dépôt amine-ds/snowflake-admin, mutualisés. Chaque job les récupère via
+# le dépôt amine-ds/Dataplatform-SnowflakeEMEA-Admin, mutualisés. Chaque job les récupère via
 # un second `actions/checkout` (dossier _admin/), à côté du checkout normal
 # de CE dépôt qui apporte les fichiers SQL.
 #
@@ -9,7 +9,7 @@ name: Snowflake CI/CD
 # REVANCHE ICI, dans ce dépôt — voir README section 5 — car c'est ce dépôt
 # qui possède les données qu'il déploie.
 #
-# Pourquoi pas un reusable workflow (`uses:` vers snowflake-admin) comme on
+# Pourquoi pas un reusable workflow (`uses:` vers Dataplatform-SnowflakeEMEA-Admin) comme on
 # avait essayé ? Un job défini dans un reusable workflow qui référence
 # `environment:` ne reçoit PAS automatiquement les secrets de cet
 # Environment quand il est appelé depuis un autre dépôt : le dépôt appelant
@@ -18,7 +18,7 @@ name: Snowflake CI/CD
 # string ... the workflow run doesn't show an error"). Comme ce dépôt n'a
 # par construction accès à aucun secret Snowflake, il n'y a rien à
 # transmettre — d'où le choix de garder un job normal ici, avec son
-# `environment:` propre, plutôt qu'un appel `uses:` vers snowflake-admin.
+# `environment:` propre, plutôt qu'un appel `uses:` vers Dataplatform-SnowflakeEMEA-Admin.
 #
 # Ce workflow ne committe jamais rien sur la branche de la PR : vEnv et le
 # warehouse sont toujours écrits dans le dépôt avec leur valeur non-prod
@@ -89,10 +89,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Checkout des scripts de pipeline (snowflake-admin)
+      - name: Checkout des scripts de pipeline (Dataplatform-SnowflakeEMEA-Admin)
         uses: actions/checkout@v4
         with:
-          repository: amine-ds/snowflake-admin
+          repository: amine-ds/Dataplatform-SnowflakeEMEA-Admin
           ref: main
           path: _admin
 
@@ -129,10 +129,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Checkout des scripts de pipeline (snowflake-admin)
+      - name: Checkout des scripts de pipeline (Dataplatform-SnowflakeEMEA-Admin)
         uses: actions/checkout@v4
         with:
-          repository: amine-ds/snowflake-admin
+          repository: amine-ds/Dataplatform-SnowflakeEMEA-Admin
           ref: main
           path: _admin
 
@@ -205,10 +205,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Checkout des scripts de pipeline (snowflake-admin)
+      - name: Checkout des scripts de pipeline (Dataplatform-SnowflakeEMEA-Admin)
         uses: actions/checkout@v4
         with:
-          repository: amine-ds/snowflake-admin
+          repository: amine-ds/Dataplatform-SnowflakeEMEA-Admin
           ref: main
           path: _admin
 
