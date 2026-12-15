@@ -1,4 +1,4 @@
-# snowflake-git — scripts SQL Snowflake
+# Dataplatform-SnowflakeEMEA — scripts SQL Snowflake
 
 Ce dépôt contient le code SQL à déployer sur Snowflake, les 3 branches
 longues `DEV`/`QUA`/`PRD`, **et** le workflow GitHub Actions complet
@@ -6,7 +6,7 @@ longues `DEV`/`QUA`/`PRD`, **et** le workflow GitHub Actions complet
 et leurs secrets Snowflake (voir section 5). Seuls les scripts Python
 partagés (lint, déploiement, tri des dépendances) vivent dans un dépôt
 séparé et mutualisé :
-**[amine-ds/snowflake-admin](https://github.com/amine-ds/snowflake-admin)**
+**[amine-ds/Dataplatform-SnowflakeEMEA-Admin](https://github.com/amine-ds/Dataplatform-SnowflakeEMEA-Admin)**
 — le workflow les récupère via un second checkout à chaque run ; ce
 dépôt-ci n'a lui-même accès à aucun secret.
 
@@ -64,13 +64,13 @@ SILV/                        zone silver
 Gold/                        zone gold
   Tables/, Dynamic_Tables/, Stage/, Tasks/, Streams/, Storage_Integrations/...
 pipeline-zones.json           déclare les zones ci-dessus et leur ordre de déploiement
-.github/workflows/snowflake-cicd.yml   workflow appelant (invoque snowflake-admin)
+.github/workflows/snowflake-cicd.yml   workflow appelant (invoque Dataplatform-SnowflakeEMEA-Admin)
 ```
 
 Chaque zone (`BROZ`, `SILV`, `Gold`) est à la racine du dépôt — pas sous un
 dossier `sql/` — avec un sous-dossier par type d'objet (ignoré par le calcul
 de zone/ordre). `pipeline-zones.json` déclare ces noms de zone et leur
-rang de déploiement ; sans lui, `snowflake-admin` utiliserait sa convention
+rang de déploiement ; sans lui, `Dataplatform-SnowflakeEMEA-Admin` utiliserait sa convention
 par défaut (`sql/brz|slv|gld/`), qui ne correspond pas à notre organisation.
 
 Chaque fichier `.sql` est un bloc anonyme Snowflake Scripting
@@ -158,12 +158,12 @@ dès le job `lint` — donc visibles avant toute validation manuelle.
 
 Pour le détail du fonctionnement du lint et du déploiement eux-mêmes (tri,
 réécriture de `vEnv`/warehouse...), voir le README de
-[snowflake-admin](https://github.com/amine-ds/snowflake-admin).
+[Dataplatform-SnowflakeEMEA-Admin](https://github.com/amine-ds/Dataplatform-SnowflakeEMEA-Admin).
 
 ## 5. Mise en place (comptes de service, Environments, secrets)
 
-Tout se fait **dans ce dépôt** (`amine-ds/snowflake-git`), pas dans
-`snowflake-admin` : c'est ce dépôt qui déclenche le déploiement et dont le
+Tout se fait **dans ce dépôt** (`amine-ds/Dataplatform-SnowflakeEMEA`), pas dans
+`Dataplatform-SnowflakeEMEA-Admin` : c'est ce dépôt qui déclenche le déploiement et dont le
 job `deploy` référence `environment:` — voir section 1 pour pourquoi
 (les secrets d'un Environment ne traversent pas les dépôts via un
 reusable workflow).
@@ -221,9 +221,9 @@ openssl rsa -in rsa_key.p8 -pubout -out rsa_key.pub
 > Important : chaque rôle ne doit avoir **aucun droit** sur les objets de
 > l'autre environnement.
 
-### 5.2 GitHub Environments — dans CE dépôt (snowflake-git)
+### 5.2 GitHub Environments — dans CE dépôt (Dataplatform-SnowflakeEMEA)
 
-`Settings > Environments` sur `amine-ds/snowflake-git` → créer deux
+`Settings > Environments` sur `amine-ds/Dataplatform-SnowflakeEMEA` → créer deux
 environnements, nommés **exactement** `qua` et `prd` (en minuscules — un
 nom différent fait créer un nouvel Environment vide à la volée, sans
 secret, symptôme observé : "Secrets manquants" alors qu'ils sont bien
