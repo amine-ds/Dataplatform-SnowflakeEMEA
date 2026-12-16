@@ -172,7 +172,7 @@ jobs:
 
       - name: Publier l'aperçu
         if: always() && steps.zip.outputs.zip_name != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ${{ steps.zip.outputs.zip_name }}
           path: ${{ steps.zip.outputs.zip_name }}
@@ -180,7 +180,7 @@ jobs:
 
       - name: Lier l'aperçu sur la PR
         if: always() && steps.zip.outputs.zip_name != ''
-        uses: actions/github-script@v7
+        uses: actions/github-script@v8
         with:
           script: |
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
@@ -262,7 +262,7 @@ jobs:
 
       - name: Publier l'artefact de déploiement
         if: always() && steps.zip.outputs.zip_name != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ${{ steps.zip.outputs.zip_name }}
           path: ${{ steps.zip.outputs.zip_name }}
@@ -270,7 +270,7 @@ jobs:
 
       - name: Lier l'artefact sur la PR
         if: always() && steps.zip.outputs.zip_name != ''
-        uses: actions/github-script@v7
+        uses: actions/github-script@v8
         with:
           script: |
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
