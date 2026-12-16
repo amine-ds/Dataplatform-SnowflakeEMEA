@@ -2,10 +2,7 @@
     Objet        : Table dynamique DT_CHAIN_AFTER
     Auteur       : CI/CD test
     Date         : 2026-12-07
-    Description  : Deuxieme maillon de la chaine (TEST-005), lit
-                   SILV.DT_CHAIN_ZBASE. Dans la MEME zone/type de dossier
-                   que ZBASE : seule la detection par nom d'objet peut fixer
-                   le bon ordre ici (la zone ne depart pas les deux). test
+    Description  : 
 */
 
 -------
