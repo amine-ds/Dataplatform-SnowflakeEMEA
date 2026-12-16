@@ -1,56 +1,10 @@
 name: Snowflake CI/CD
 
-# Les scripts (lint_sql.py, deploy_snowflake.py, ordering.py...) vivent dans
-# le dépôt amine-ds/Dataplatform-SnowflakeEMEA-Admin, mutualisés. Chaque job les récupère via
-# un second `actions/checkout` (dossier _admin/), à côté du checkout normal
-# de CE dépôt qui apporte les fichiers SQL.
-#
-# Les Environments GitHub (QUA, PRD) et leurs secrets Snowflake vivent EN
-# REVANCHE ICI, dans ce dépôt — voir README section 5 — car c'est ce dépôt
-# qui possède les données qu'il déploie.
-#
-# Pourquoi pas un reusable workflow (`uses:` vers Dataplatform-SnowflakeEMEA-Admin) comme on
-# avait essayé ? Un job défini dans un reusable workflow qui référence
-# `environment:` ne reçoit PAS automatiquement les secrets de cet
-# Environment quand il est appelé depuis un autre dépôt : le dépôt appelant
-# doit explicitement transmettre chaque secret (doc GitHub : "the caller
-# workflow must still pass the secret ... the secret resolves to an empty
-# string ... the workflow run doesn't show an error"). Comme ce dépôt n'a
-# par construction accès à aucun secret Snowflake, il n'y a rien à
-# transmettre — d'où le choix de garder un job normal ici, avec son
-# `environment:` propre, plutôt qu'un appel `uses:` vers Dataplatform-SnowflakeEMEA-Admin.
-#
-# Ce workflow ne committe jamais rien sur la branche de la PR : vEnv et le
-# warehouse sont toujours écrits dans le dépôt avec leur valeur non-prod
-# (vEnv='QUA' ou 'DEV', warehouse préfixé NP_) ; seul deploy_snowflake.py
-# les remplace, **en mémoire uniquement**, par la valeur réellement
-# ciblée (QUA ou PRD : vEnv remplacé a chaque fois, meme s'il valait 'DEV'
-# dans le fichier ; prefixe NP_ retiré seulement pour PRD) pour la requête
-# envoyée à Snowflake. Un fichier donné a donc toujours le même contenu,
-# quelle que soit la branche où on le regarde — plus de divergence
-# possible entre branches à cause d'un déploiement passé.
-#
-# Rappel du modèle : une branche de ticket est créée depuis PRD, mergée
-# dans DEV (aucune pipeline), puis une PR vers QUA (lint + déploiement
-# auto sur l'environnement Snowflake QUA), puis une PR vers PRD (lint +
-# déploiement sur PRD, avec validation manuelle).
-#
-# ATTENTION : la branche Git `QUA` (ci-dessous) et l'environnement
-# Snowflake `QUA` (vEnv) portent le même nom par coïncidence de
-# nommage (la branche s'appelait QUAL à l'origine, justement pour éviter
-# cette confusion) — ce sont deux choses différentes : un push sur la
-# branche Git QUA ne déploie rien à lui seul, c'est le job `deploy` qui
-# déploie sur l'environnement Snowflake QUA lors d'une PR vers cette
-# branche.
-
 on:
   pull_request:
     branches: [QUA, PRD]
     types: [opened, synchronize, reopened]
     paths:
-      # Zones à la racine (BROZ/, SILV/, Gold/...), pas sous sql/ — voir
-      # pipeline-zones.json. '**/*.sql' matche n'importe quelle profondeur,
-      # donc reste valable quelle que soit la convention de dossiers.
       - "**/*.sql"
 
 permissions:
@@ -117,12 +71,6 @@ jobs:
     name: Aperçu du déploiement (${{ needs.determine-target.outputs.target_env }})
     needs: [determine-target, lint]
     runs-on: ubuntu-latest
-    # Pas d'`environment:` ici volontairement : ce job ne contacte jamais
-    # Snowflake (deploy_snowflake.py --dry-run) et ne demande donc aucun
-    # secret, ce qui lui permet de tourner AVANT la validation manuelle du
-    # job `deploy` (gate PRD) — l'approbateur voit ainsi le SQL exact qui
-    # sera envoyé (ordre + substitution vEnv/warehouse) avant de cliquer
-    # "Approve and deploy", au lieu de ne le découvrir qu'après coup.
     steps:
       - name: Checkout du code SQL (ce dépôt)
         uses: actions/checkout@v6
@@ -240,14 +188,6 @@ jobs:
           TARGET_ENV: ${{ needs.determine-target.outputs.target_env }}
         run: python _admin/scripts/deploy_snowflake.py ${{ steps.changed.outputs.files }}
 
-      # deploy_snowflake.py écrit deployment_artifact/deployment_<ENV>.sql
-      # (le SQL réellement envoyé, après substitution vEnv/warehouse, dans
-      # l'ordre de déploiement) + manifest.md (ordre + dépendances). On
-      # zippe ce dossier pour en garder une preuve d'audit, publiée comme
-      # artefact du run ET liée dans un commentaire sur la PR — jamais
-      # committée sur la branche (cf. en-tête de ce fichier). Contrairement
-      # à l'aperçu du job `preview` (avant validation, jamais exécuté),
-      # cet artefact-ci porte le résultat réel (OK/ÉCHEC) de chaque fichier.
       - name: Compresser l'artefact de déploiement
         if: always() && steps.changed.outputs.files != ''
         id: zip
