@@ -3,8 +3,7 @@
     Auteur       : CI/CD test
     Date         : 2026-12-06
     Description  : Table source du test de chaine de dependances (TEST-005).
-                   Auto-suffisante (ne lit aucune autre table) pour que le
-                   test de deploiement reel ne depende d'aucun prealable.
+
 */
 DECLARE
     vEnv varchar := 'QUA';
