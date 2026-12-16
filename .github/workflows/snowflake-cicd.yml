@@ -85,18 +85,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout du code SQL (ce dépôt)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
       - name: Checkout des scripts de pipeline (Dataplatform-SnowflakeEMEA-Admin)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           repository: amine-ds/Dataplatform-SnowflakeEMEA-Admin
           ref: main
           path: _admin
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -125,18 +125,18 @@ jobs:
     # "Approve and deploy", au lieu de ne le découvrir qu'après coup.
     steps:
       - name: Checkout du code SQL (ce dépôt)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
       - name: Checkout des scripts de pipeline (Dataplatform-SnowflakeEMEA-Admin)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           repository: amine-ds/Dataplatform-SnowflakeEMEA-Admin
           ref: main
           path: _admin
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -201,18 +201,18 @@ jobs:
     environment: ${{ needs.determine-target.outputs.environment_name }}
     steps:
       - name: Checkout du code SQL (ce dépôt)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
       - name: Checkout des scripts de pipeline (Dataplatform-SnowflakeEMEA-Admin)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           repository: amine-ds/Dataplatform-SnowflakeEMEA-Admin
           ref: main
           path: _admin
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
