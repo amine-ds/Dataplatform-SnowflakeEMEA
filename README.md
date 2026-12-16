@@ -2,7 +2,7 @@
 
 Ce dépôt contient le code SQL à déployer sur Snowflake, les 3 branches
 longues `DEV`/`QUA`/`PRD`, **et** le workflow GitHub Actions complet
-(`.github/workflows/snowflake-cicd.yml`) avec ses Environments `qua`/`prd`
+(`.github/workflows/snowflake-cicd.yml`) avec ses Environments `QUA`/`PRD`
 et leurs secrets Snowflake (voir section 5). Seuls les scripts Python
 partagés (lint, déploiement, tri des dépendances) vivent dans un dépôt
 séparé et mutualisé :
@@ -37,13 +37,20 @@ PRD ──(create branch TICKET-123)──> TICKET-123
 - PR vers `PRD` : lint + déploiement sur `PRD`, avec validation manuelle
   obligatoire d'un admin Snowflake.
 
-> La branche Git s'appelait à l'origine `QUAL`, précisément pour éviter
-> qu'elle porte le même nom que l'environnement Snowflake `QUA` (vEnv) et
-> le GitHub Environment `qua`. Elle a depuis été renommée `QUA` : les
-> trois existent toujours (branche Git `QUA`, code d'environnement
-> Snowflake `QUA`, GitHub Environment `qua`), mais deux de ces trois
-> espaces de nommage partagent maintenant le même nom — à garder en tête
-> en cas de confusion dans les logs ou la documentation.
+> La branche Git s'appelait à l'origine `QUAL` et le GitHub Environment
+> `qua` (minuscules), précisément pour éviter qu'ils portent le même nom
+> que l'environnement/code Snowflake `QUA` (vEnv). Les deux ont depuis été
+> renommés en majuscules : la branche Git `QUA`, le code d'environnement
+> Snowflake `QUA` (vEnv) et le GitHub Environment `QUA` portent maintenant
+> **le même nom, dans les trois espaces de nommage**. Ce sont toujours
+> trois choses différentes (une branche Git, une valeur substituée dans
+> le SQL, un Environment GitHub avec ses secrets et son reviewer
+> obligatoire) — à garder en tête en cas de confusion dans les logs ou la
+> documentation. Le nom du GitHub Environment doit correspondre
+> **exactement**, y compris la casse, à `environment_name` dans le
+> workflow (section 5.2) : un renommage de l'Environment qui ne serait pas
+> suivi d'une mise à jour du YAML fait créer par GitHub un nouvel
+> Environment vide à la volée, sans secret ni reviewer obligatoire.
 
 Comme auparavant, le déploiement a lieu **avant** le merge (sur la PR
 elle-même) : attendez que la PR passe au vert avant de la merger.
@@ -224,19 +231,20 @@ openssl rsa -in rsa_key.p8 -pubout -out rsa_key.pub
 ### 5.2 GitHub Environments — dans CE dépôt (Dataplatform-SnowflakeEMEA)
 
 `Settings > Environments` sur `amine-ds/Dataplatform-SnowflakeEMEA` → créer deux
-environnements, nommés **exactement** `qua` et `prd` (en minuscules — un
-nom différent fait créer un nouvel Environment vide à la volée, sans
-secret, symptôme observé : "Secrets manquants" alors qu'ils sont bien
-configurés ailleurs, sous un autre nom) :
+environnements, nommés **exactement** `QUA` et `PRD` (en majuscules — un
+nom différent, y compris une différence de casse, fait créer un nouvel
+Environment vide à la volée, sans secret, symptôme observé : "Secrets
+manquants" alors qu'ils sont bien configurés ailleurs, sous un autre
+nom) :
 
-**`qua`**
+**`QUA`**
 - Pas de "Required reviewers" (déploiement automatique, sans validation).
 - Environment secrets : `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER`
   (`SVC_CICD_QUAL`), `SNOWFLAKE_PRIVATE_KEY`,
   `SNOWFLAKE_PRIVATE_KEY_PASSPHRASE` (si clé chiffrée), `SNOWFLAKE_ROLE`
   (`ROLE_CICD_QUAL`), `SNOWFLAKE_WAREHOUSE`.
 
-**`prd`**
+**`PRD`**
 - **Required reviewers** : les comptes GitHub des admins Snowflake
   habilités à valider le déploiement prod.
 - Ne PAS restreindre "Deployment branches and tags" à une branche : pour
@@ -246,6 +254,20 @@ configurés ailleurs, sous un autre nom) :
 - Environment secrets : mêmes noms, avec les valeurs du compte
   `SVC_CICD_PROD`/`ROLE_CICD_PROD`.
 
-Ces noms (`qua`/`prd`) doivent correspondre exactement à l'expression
-`environment:` du job `deploy` dans
-`.github/workflows/snowflake-cicd.yml`.
+Ces noms (`QUA`/`PRD`) doivent correspondre exactement, **y compris la
+casse**, à l'expression `environment:` du job `deploy` dans
+`.github/workflows/snowflake-cicd.yml` (sortie `environment_name` du job
+`determine-target`).
+
+> Si ces Environments s'appelaient auparavant `qua`/`prd` (minuscules) et
+> que vous les renommez en `QUA`/`PRD` : faites-le dans le même mouvement
+> que le merge du YAML qui écrit `environment_name=QUA`/`PRD` (déjà fait
+> dans ce dépôt). Entre les deux, toute PR vers `PRD` déclenchera un
+> `deploy` qui pointe vers un Environment introuvable à l'ancienne casse
+> → GitHub en crée un nouveau vide, sans secret ni reviewer obligatoire :
+> le déploiement échoue proprement (secrets manquants) sur `QUA`, mais sur
+> `PRD` c'est surtout la perte silencieuse de la validation manuelle qui
+> est dangereuse. Si le renommage a déjà eu lieu côté GitHub, vérifiez
+> immédiatement dans `Settings > Environments > PRD` que "Required
+> reviewers" est toujours configuré sur l'Environment qui porte
+> maintenant ce nom.
