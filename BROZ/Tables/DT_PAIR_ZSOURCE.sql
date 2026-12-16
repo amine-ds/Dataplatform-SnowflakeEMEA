@@ -2,11 +2,7 @@
     Objet        : Table DT_PAIR_ZSOURCE
     Auteur       : CI/CD test
     Date         : 2026-12-06
-    Description  : Table source du test TEST-006 (2 fichiers dependants).
-                   Nommee "Z..." volontairement : l'ordre alphabetique des
-                   fichiers (DT_PAIR_AFINAL < DT_PAIR_ZSOURCE) est inverse de
-                   l'ordre de deploiement reel attendu, pour re-verifier que
-                   la detection de dependances l'emporte sur l'alphabet.
+  
 */
 DECLARE
     vEnv varchar := 'QUA';
