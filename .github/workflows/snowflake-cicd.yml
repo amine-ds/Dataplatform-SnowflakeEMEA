@@ -5,7 +5,7 @@ name: Snowflake CI/CD
 # un second `actions/checkout` (dossier _admin/), à côté du checkout normal
 # de CE dépôt qui apporte les fichiers SQL.
 #
-# Les Environments GitHub (qua, prd) et leurs secrets Snowflake vivent EN
+# Les Environments GitHub (QUA, PRD) et leurs secrets Snowflake vivent EN
 # REVANCHE ICI, dans ce dépôt — voir README section 5 — car c'est ce dépôt
 # qui possède les données qu'il déploie.
 #
@@ -73,10 +73,10 @@ jobs:
         run: |
           if [ "${{ github.base_ref }}" = "PRD" ]; then
             echo "target_env=PRD" >> "$GITHUB_OUTPUT"
-            echo "environment_name=prd" >> "$GITHUB_OUTPUT"
+            echo "environment_name=PRD" >> "$GITHUB_OUTPUT"
           else
             echo "target_env=QUA" >> "$GITHUB_OUTPUT"
-            echo "environment_name=qua" >> "$GITHUB_OUTPUT"
+            echo "environment_name=QUA" >> "$GITHUB_OUTPUT"
           fi
 
   lint:
