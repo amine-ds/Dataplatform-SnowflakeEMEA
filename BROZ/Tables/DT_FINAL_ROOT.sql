@@ -2,11 +2,7 @@
     Objet        : Table DT_FINAL_ROOT
     Auteur       : CI/CD test
     Date         : 2026-12-06
-    Description  : Table source du test TEST-008 (architecture finale, sans
-                   aucune reecriture de vEnv/warehouse sur disque).
-                   Nommee pour tester encore une fois l'ordre : ce fichier
-                   doit etre deploye avant DT_FINAL_VIEW malgre un ordre
-                   alphabetique qui ne l'impose pas naturellement ici.
+  
 */
 DECLARE
     vEnv varchar := 'QUA';
