@@ -2,6 +2,7 @@
     Objet        : Table DT_FINAL_ROOT
     Auteur       : CI/CD test
     Date         : 2026-12-06
+sedcriptio,
   
 */
 DECLARE
